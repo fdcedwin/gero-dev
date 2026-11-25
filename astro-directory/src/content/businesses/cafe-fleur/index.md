@@ -3,8 +3,10 @@ name: Cafe Fleur
 categories: [food-dining, restaurants, cafes]
 shortDescription: 140-character max short description — Lorem ipsum, dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.
 location:
-  suburb: Marine Terrace, Geraldton
-  address: 186 Marine Terrace, Geraldton WA 6530
+  street: 186 Marine Terrace
+  suburb: Geraldton
+  state: WA
+  postcode: "6530"
 contact:
   phone: (08) 9949 9750
   website: https://website.com.au
@@ -28,7 +30,6 @@ gallery:
   - { src: ./gallery-featured3.jpg, alt: Cafe dish }
   - { src: ./gallery-featured4.jpg, alt: Coffee }
   - { src: ./gallery-featured5.jpg, alt: Cafe breakfast }
-mapImage: ./map.png
 ---
 
 1,000-character max full description — Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin vestibulum consequat quam eu sagittis. Duis efficitur nisl leo, eget hendrerit nisl euismod sit amet. Phasellus sed diam eleifend, aliquet lacus sit amet, iaculis leo. Maecenas lobortis hendrerit tortor, sed aliquam urna euismod ac. Praesent vulputate id nulla vitae feugiat.

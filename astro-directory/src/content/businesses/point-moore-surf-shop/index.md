@@ -3,8 +3,10 @@ name: Point Moore Surf Shop
 categories: [shopping]
 shortDescription: Placeholder listing — boards, wetsuits and board hire near Point Moore.
 location:
-  suburb: Point Moore, Geraldton
-  address: 5 Placeholder Drive, Geraldton WA 6530
+  street: 5 Placeholder Drive
+  suburb: Geraldton
+  state: WA
+  postcode: "6530"
 contact:
   instagram: https://www.instagram.com/example
 hours:

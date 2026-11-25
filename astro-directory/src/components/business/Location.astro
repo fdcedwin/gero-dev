@@ -1,15 +1,16 @@
 ---
-import type { ImageMetadata } from "astro";
-import { Image } from "astro:assets";
-import { mapsHref } from "@/lib/contact";
+import { GOOGLE_MAPS_EMBED_KEY } from "astro:env/server";
+import { mapsEmbedSrc, mapsHref } from "@/lib/contact";
 
 interface Props {
   name: string;
   address: string;
-  mapImage?: ImageMetadata | undefined;
+  geo?: { lat: number; lng: number } | undefined;
 }
 
-const { name, address, mapImage } = Astro.props;
+const { name, address, geo } = Astro.props;
+// Exact coordinates when the listing has them; otherwise let Google find the name and address.
+const mapQuery = geo ? `${geo.lat},${geo.lng}` : `${name}, ${address}`;
 ---
 
 <div class="location info-box">
@@ -29,5 +30,12 @@ const { name, address, mapImage } = Astro.props;
     </a>
   </div>
 
-  {mapImage && <Image class="location__map" src={mapImage} alt="" width={612} loading="lazy" />}
+  {/* Loads only when scrolled near, so Google's map code doesn't slow down the page. */}
+  <iframe
+    class="location__map"
+    src={mapsEmbedSrc(mapQuery, GOOGLE_MAPS_EMBED_KEY)}
+    title={`Map showing the location of ${name}`}
+    loading="lazy"
+    allowfullscreen
+  ></iframe>
 </div>

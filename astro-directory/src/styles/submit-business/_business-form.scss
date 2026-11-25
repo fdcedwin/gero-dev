@@ -87,11 +87,46 @@
             }
         }
 
+        .business-form__hint {
+            color: var(--color-neutral-500, #58737D);
+            font-size: var(--font-size-xxsmall, 12px);
+            line-height: 140%;
+        }
+
+        .business-form__optional {
+            color: var(--color-neutral-500, #58737D);
+            font-size: var(--font-size-xxsmall, 12px);
+            font-weight: 400;
+        }
+
         .textarea-count-wrap {
             color: var(--color-neutral-500, #58737D);
             text-align: right;
             font-size: var(--font-size-xxsmall, 12px);
             line-height: 140%;
+        }
+    }
+
+    &__checkbox {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        cursor: pointer;
+        color: var(--color-text-black, #0E1E2F);
+        font-size: var(--font-size-xsmall, 14px);
+        line-height: 140%;
+
+        span span {
+            color: var(--color-red-500);
+        }
+
+        &-input {
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+            margin-top: 1px;
+            accent-color: var(--color-primary);
+            cursor: pointer;
         }
     }
 

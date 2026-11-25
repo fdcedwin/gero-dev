@@ -6,10 +6,12 @@
     font-weight: 700;
 }
 
-/* Astro's <Image> sets width/height attributes; let CSS control the rendered height. */
+/* Embedded Google Map: same 4:3 shape as the original static map image. */
 .location__map {
+    display: block;
     height: auto;
-    object-fit: cover;
+    aspect-ratio: 4 / 3;
+    border: 0;
 }
 
 /* The original gives each suggested card flex: 1, so fewer than three cards stretch to fill the row.

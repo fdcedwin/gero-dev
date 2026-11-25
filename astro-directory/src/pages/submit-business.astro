@@ -16,6 +16,10 @@ const categoryGroups = categories
       ...categories.filter((category) => category.data.parent?.id === parent.id).sort(byName),
     ],
   }));
+
+// "Your Details" (submitter's private name and email). Hidden for now: set to true to bring it back.
+// While hidden, the fields aren't in the page at all, so Netlify doesn't expect or store them.
+const showYourDetails = false;
 ---
 
 <BaseLayout title="List Your Business | What's On Gero">
@@ -88,6 +92,13 @@ const categoryGroups = categories
         netlify-honeypot="bot-field"
       >
         <input type="hidden" name="form-name" value="submit-business" />
+        {/* Email subject for Netlify notifications; data-remove-prefix drops "[Netlify]". */}
+        <input
+          type="hidden"
+          name="subject"
+          value="New business listing (%{submissionId})"
+          data-remove-prefix
+        />
         <p class="visually-hidden" aria-hidden="true">
           <label>
             Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off" />
@@ -217,172 +228,308 @@ const categoryGroups = categories
 
         <hr class="blue-line" />
 
-        <div class="business-form__fields">
-          <fieldset class="business-form__fieldset">
-            <div class="business-form__fieldset-head">
-              <label for="address">
-                Street Address <span aria-hidden="true">*</span>
-              </label>
+        <div class="business-form__section">
+          <div class="business-form__text">
+            <h3>Location &amp; Contact</h3>
 
-              <small class="error none" id="address-error">
-                {" "}
-                Cannot be empty{" "}
+            <p>These details appear on your listing.</p>
+
+            <div class="heading-line" aria-hidden="true"></div>
+          </div>
+
+          <div class="business-form__fields">
+            <fieldset class="business-form__fieldset">
+              <div class="business-form__fieldset-head">
+                <label for="street-address">
+                  Street Address <span class="business-form__optional">(optional)</span>
+                </label>
+                <small class="error none" id="street-address-error">
+                  {" "}
+                  Cannot be empty{" "}
+                </small>
+              </div>
+
+              <input
+                class="business-form__fieldset-input"
+                name="street_address"
+                id="street-address"
+                type="text"
+                autocomplete="address-line1"
+                placeholder="e.g. 186 Marine Terrace"
+                aria-describedby="street-address-error street-address-hint"
+              />
+              <small class="business-form__hint" id="street-address-hint">
+                Leave blank if you don't have a shopfront (e.g. mobile or home-based businesses).
               </small>
-            </div>
+            </fieldset>
 
-            <input
-              type="text"
-              class="business-form__fieldset-input"
-              name="address"
-              id="address"
-              autocomplete="street-address"
-              placeholder="e.g. 186 Marine Terrace, Geraldton WA 6530"
-              aria-describedby="address-error"
-              required
-            />
-          </fieldset>
+            <fieldset class="business-form__fieldset">
+              <div class="business-form__fieldset-head">
+                <label for="suburb">
+                  Suburb <span aria-hidden="true">*</span>
+                </label>
 
-          <fieldset class="business-form__fieldset">
-            <div class="business-form__fieldset-head">
-              <label for="suburb">
-                Suburb <span aria-hidden="true">*</span>
-              </label>
+                <small class="error none" id="suburb-error">
+                  {" "}
+                  Cannot be empty{" "}
+                </small>
+              </div>
 
-              <small class="error none" id="suburb-error">
-                {" "}
-                Cannot be empty{" "}
+              <input
+                type="text"
+                class="business-form__fieldset-input"
+                name="suburb"
+                id="suburb"
+                autocomplete="address-level2"
+                placeholder="e.g. Webberton"
+                aria-describedby="suburb-error"
+                required
+              />
+            </fieldset>
+
+            <fieldset class="business-form__fieldset">
+              <div class="business-form__fieldset-head">
+                <label for="postcode">
+                  Postcode <span aria-hidden="true">*</span>
+                </label>
+                <small class="error none" id="postcode-error">
+                  {" "}
+                  Must be 4 digits{" "}
+                </small>
+              </div>
+
+              <input
+                class="business-form__fieldset-input"
+                name="postcode"
+                id="postcode"
+                type="text"
+                inputmode="numeric"
+                autocomplete="postal-code"
+                placeholder="e.g. 6530"
+                maxlength="4"
+                pattern="\d{4}"
+                aria-describedby="postcode-error"
+                required
+              />
+            </fieldset>
+
+            <fieldset class="business-form__fieldset">
+              <div class="business-form__fieldset-head">
+                <label for="phone-number">
+                  Phone Number <span aria-hidden="true">*</span>
+                </label>
+
+                <small class="error none" id="phone-number-error">
+                  {" "}
+                  Invalid phone number{" "}
+                </small>
+              </div>
+
+              {/* Same rule as the listing schema: digits, spaces, +, - and (). */}
+              <input
+                type="tel"
+                class="business-form__fieldset-input"
+                name="phone_number"
+                id="phone-number"
+                autocomplete="tel"
+                inputmode="tel"
+                placeholder="(08) 1234 5678"
+                pattern="[+\(\)\d\s\-]{6,20}"
+                aria-describedby="phone-number-error phone-number-hint"
+                required
+              />
+              <small class="business-form__hint" id="phone-number-hint">
+                Shown on your listing.
               </small>
-            </div>
+            </fieldset>
 
-            <input
-              type="text"
-              class="business-form__fieldset-input"
-              name="suburb"
-              id="suburb"
-              autocomplete="address-level2"
-              placeholder="e.g. Webberton"
-              aria-describedby="suburb-error"
-              required
-            />
-          </fieldset>
+            <fieldset class="business-form__fieldset">
+              <div class="business-form__fieldset-head">
+                <label for="public-email">
+                  Public Email <span class="business-form__optional">(optional)</span>
+                </label>
+                <small class="error none" id="public-email-error">
+                  {" "}
+                  Invalid email{" "}
+                </small>
+              </div>
 
-          <fieldset class="business-form__fieldset">
-            <div class="business-form__fieldset-head">
-              <label for="phone-number">
-                Phone Number <span aria-hidden="true">*</span>
-              </label>
-
-              <small class="error none" id="phone-number-error">
-                {" "}
-                Invalid phone number{" "}
+              <input
+                class="business-form__fieldset-input"
+                name="public_email"
+                id="public-email"
+                type="email"
+                autocomplete="off"
+                placeholder="e.g. hello@yourbusiness.com.au"
+                aria-describedby="public-email-error public-email-hint"
+              />
+              <small class="business-form__hint" id="public-email-hint">
+                Shown on your listing so customers can email you.
               </small>
-            </div>
+            </fieldset>
 
-            {/* Same rule as the listing schema: digits, spaces, +, - and (). */}
-            <input
-              type="tel"
-              class="business-form__fieldset-input"
-              name="phone_number"
-              id="phone-number"
-              autocomplete="tel"
-              inputmode="tel"
-              placeholder="(08) 1234 5678"
-              pattern="[+\(\)\d\s\-]{6,20}"
-              aria-describedby="phone-number-error"
-              required
-            />
-          </fieldset>
+            <fieldset class="business-form__fieldset">
+              <div class="business-form__fieldset-head">
+                <label for="website"> Website </label>
 
-          <fieldset class="business-form__fieldset">
-            <div class="business-form__fieldset-head">
-              <label for="email-address">
-                Email Address <span aria-hidden="true">*</span>
-              </label>
+                <small class="error none" id="website-error">
+                  {" "}
+                  Must start with https://{" "}
+                </small>
+              </div>
 
-              <small class="error none" id="email-address-error">
-                {" "}
-                Invalid email{" "}
-              </small>
-            </div>
+              <input
+                type="url"
+                class="business-form__fieldset-input"
+                name="website"
+                id="website"
+                inputmode="url"
+                placeholder="https://www.yourbusiness.com.au"
+                pattern="https://.+"
+                aria-describedby="website-error"
+              />
+            </fieldset>
 
-            <input
-              type="email"
-              class="business-form__fieldset-input"
-              name="email_address"
-              id="email-address"
-              autocomplete="email"
-              placeholder="user@domain.au"
-              aria-describedby="email-address-error"
-              required
-            />
-          </fieldset>
+            <fieldset class="business-form__fieldset">
+              <div class="business-form__fieldset-head">
+                <label for="facebook"> Facebook </label>
 
-          <fieldset class="business-form__fieldset">
-            <div class="business-form__fieldset-head">
-              <label for="website"> Website </label>
+                <small class="error none" id="facebook-error">
+                  {" "}
+                  Invalid Facebook URL{" "}
+                </small>
+              </div>
 
-              <small class="error none" id="website-error">
-                {" "}
-                Must start with https://{" "}
-              </small>
-            </div>
+              <input
+                type="url"
+                class="business-form__fieldset-input"
+                name="facebook"
+                id="facebook"
+                inputmode="url"
+                placeholder="https://www.facebook.com/yourbusiness"
+                pattern="https://([a-z0-9\-]+\.)*facebook\.com(/.*)?"
+                aria-describedby="facebook-error"
+              />
+            </fieldset>
 
-            <input
-              type="url"
-              class="business-form__fieldset-input"
-              name="website"
-              id="website"
-              inputmode="url"
-              placeholder="https://www.yourbusiness.com.au"
-              pattern="https://.+"
-              aria-describedby="website-error"
-            />
-          </fieldset>
+            <fieldset class="business-form__fieldset">
+              <div class="business-form__fieldset-head">
+                <label for="instagram"> Instagram </label>
 
-          <fieldset class="business-form__fieldset">
-            <div class="business-form__fieldset-head">
-              <label for="facebook"> Facebook </label>
+                <small class="error none" id="instagram-error">
+                  {" "}
+                  Invalid Instagram URL{" "}
+                </small>
+              </div>
 
-              <small class="error none" id="facebook-error">
-                {" "}
-                Invalid Facebook URL{" "}
-              </small>
-            </div>
-
-            <input
-              type="url"
-              class="business-form__fieldset-input"
-              name="facebook"
-              id="facebook"
-              inputmode="url"
-              placeholder="https://www.facebook.com/yourbusiness"
-              pattern="https://([a-z0-9\-]+\.)*facebook\.com(/.*)?"
-              aria-describedby="facebook-error"
-            />
-          </fieldset>
-
-          <fieldset class="business-form__fieldset">
-            <div class="business-form__fieldset-head">
-              <label for="instagram"> Instagram </label>
-
-              <small class="error none" id="instagram-error">
-                {" "}
-                Invalid Instagram URL{" "}
-              </small>
-            </div>
-
-            <input
-              type="url"
-              class="business-form__fieldset-input"
-              name="instagram"
-              id="instagram"
-              inputmode="url"
-              placeholder="https://www.instagram.com/yourbusiness"
-              pattern="https://([a-z0-9\-]+\.)*instagram\.com(/.*)?"
-              aria-describedby="instagram-error"
-            />
-          </fieldset>
+              <input
+                type="url"
+                class="business-form__fieldset-input"
+                name="instagram"
+                id="instagram"
+                inputmode="url"
+                placeholder="https://www.instagram.com/yourbusiness"
+                pattern="https://([a-z0-9\-]+\.)*instagram\.com(/.*)?"
+                aria-describedby="instagram-error"
+              />
+            </fieldset>
+          </div>
         </div>
+
+        {showYourDetails && (
+          <>
+            <hr class="blue-line" />
+
+            <div class="business-form__section">
+              <div class="business-form__text">
+                <h3>Your Details</h3>
+
+                <p>So we can contact you about this listing. Not shown publicly.</p>
+
+                <div class="heading-line" aria-hidden="true"></div>
+              </div>
+
+              <div class="business-form__fields">
+                <fieldset class="business-form__fieldset">
+                  <div class="business-form__fieldset-head">
+                    <label for="contact-name">
+                      Your Name <span aria-hidden="true">*</span>
+                    </label>
+                    <small class="error none" id="contact-name-error">
+                      {" "}
+                      Cannot be empty{" "}
+                    </small>
+                  </div>
+
+                  <input
+                    class="business-form__fieldset-input"
+                    name="contact_name"
+                    id="contact-name"
+                    type="text"
+                    autocomplete="name"
+                    placeholder="e.g. Jack Citizen"
+                    maxlength="120"
+                    aria-describedby="contact-name-error"
+                    required
+                  />
+                </fieldset>
+
+                <fieldset class="business-form__fieldset">
+                  <div class="business-form__fieldset-head">
+                    <label for="contact-email">
+                      Your Email <span aria-hidden="true">*</span>
+                    </label>
+                    <small class="error none" id="contact-email-error">
+                      {" "}
+                      Invalid email{" "}
+                    </small>
+                  </div>
+
+                  <input
+                    class="business-form__fieldset-input"
+                    name="contact_email"
+                    id="contact-email"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="user@domain.au"
+                    aria-describedby="contact-email-error contact-email-hint"
+                    required
+                  />
+                  <small class="business-form__hint" id="contact-email-hint">
+                    We'll use this to contact you about your listing.
+                  </small>
+                </fieldset>
+              </div>
+            </div>
+          </>
+        )}
+
+        <hr class="blue-line" />
+
+        <fieldset class="business-form__fieldset">
+          <div class="business-form__fieldset-head">
+            <small class="error none" id="consent-error">
+              {" "}
+              Please confirm to continue{" "}
+            </small>
+          </div>
+
+          <label class="business-form__checkbox">
+            <input
+              type="checkbox"
+              class="business-form__checkbox-input"
+              name="consent"
+              id="consent"
+              value="yes"
+              aria-describedby="consent-error"
+              required
+            />
+            <span>
+              I'm the owner or authorised to list this business, and What's On Gero may publish the
+              business details above. <span aria-hidden="true">*</span>
+            </span>
+          </label>
+        </fieldset>
 
         <div class="business-form__actions">
           <button type="submit" class="btn">
@@ -400,7 +547,7 @@ const categoryGroups = categories
     const fields = form
       ? [
           ...form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
-            ".business-form__fieldset-input",
+            ".business-form__fieldset-input, .business-form__checkbox-input",
           ),
         ]
       : [];
@@ -427,8 +574,8 @@ const categoryGroups = categories
       // Whitespace-only answers count as empty.
       if (field.value.trim() === "") field.value = "";
       const valid = field.checkValidity();
-      const errorId = field.getAttribute("aria-describedby");
-      const error = errorId ? document.getElementById(errorId) : null;
+      // Each field's error message has the id "<field id>-error".
+      const error = document.getElementById(`${field.id}-error`);
       error?.classList.toggle("none", valid);
       if (valid) field.removeAttribute("aria-invalid");
       else field.setAttribute("aria-invalid", "true");
@@ -448,6 +595,11 @@ const categoryGroups = categories
           invalid[0]?.focus();
           return;
         }
+        // Name the business in the notification email's subject line.
+        const name = form.querySelector<HTMLInputElement>("[name='business_name']")?.value.trim();
+        const subject = form.querySelector<HTMLInputElement>("[name='subject']");
+        if (name && subject) subject.value = `New listing: ${name} (%{submissionId})`;
+
         // Prevent double submissions; re-enable if the user comes back with the Back button.
         submitButton?.setAttribute("disabled", "");
       });
@@ -461,7 +613,7 @@ const categoryGroups = categories
         field.addEventListener("input", recheck);
         field.addEventListener("change", recheck);
         field.addEventListener("blur", () => {
-          if (field.value !== "") validate(field);
+          if (field.type !== "checkbox" && field.value !== "") validate(field);
         });
       }
     }

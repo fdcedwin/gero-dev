@@ -1,10 +1,13 @@
 ---
 name: Suncity Boat Sales & Marine Supplies
+featured: true
 categories: [marine, shopping, trades-services]
 shortDescription: Placeholder listing — boats, outboards and marine supplies in Webberton.
 location:
-  suburb: Webberton, Geraldton
-  address: 1 Placeholder Road, Webberton WA 6530
+  street: 1 Placeholder Road
+  suburb: Webberton
+  state: WA
+  postcode: "6530"
 contact:
   phone: (08) 9900 0001
   website: https://example.com

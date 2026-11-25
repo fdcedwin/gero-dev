@@ -1,3 +1,5 @@
+import type { PostalLocation } from "./contact";
+
 /**
  * Serialise structured data for a <script type="application/ld+json"> tag.
  * JSON.stringify alone is not safe here: a value containing "</script>" would close the tag
@@ -27,5 +29,17 @@ export function breadcrumbJsonLd(items: BreadcrumbItem[], site: URL) {
       name: item.label,
       ...(item.href ? { item: new URL(item.href, site).href } : {}),
     })),
+  };
+}
+
+/** schema.org PostalAddress with each part in its own property (Australia only). */
+export function postalAddressJsonLd({ street, suburb, state, postcode }: PostalLocation) {
+  return {
+    "@type": "PostalAddress",
+    ...(street ? { streetAddress: street } : {}),
+    addressLocality: suburb,
+    addressRegion: state,
+    postalCode: postcode,
+    addressCountry: "AU",
   };
 }

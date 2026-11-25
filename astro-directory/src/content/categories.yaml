@@ -1,31 +1,44 @@
 # Directory categories. The key is the URL slug: /directory/category/<key>/
 # `parent` is optional and must be another key in this file.
+# `schemaType` is optional: the schema.org type Google sees for businesses whose primary
+# category this is. Without one, the parent's is used, then plain LocalBusiness.
+# Allowed values: src/lib/schema-types.ts.
 
 food-dining:
   name: Food & Dining
+  schemaType: FoodEstablishment
 restaurants:
   name: Restaurants
   parent: food-dining
+  schemaType: Restaurant
 cafes:
   name: Cafés & Coffee Shops
   parent: food-dining
+  schemaType: CafeOrCoffeeShop
 health-beauty:
   name: Health & Beauty
+  schemaType: HealthAndBeautyBusiness
 salons:
   name: Salons
   parent: health-beauty
+  # No schemaType: "Salons" covers hair, beauty and nail salons, so it uses the parent's.
 fitness:
   name: Gyms & Fitness
   parent: health-beauty
+  schemaType: ExerciseGym
 trades-services:
   name: Trades & Services
+  # No schemaType: too broad for one type, so these fall back to LocalBusiness.
 plumbers:
   name: Plumbers
   parent: trades-services
+  schemaType: Plumber
 marine:
   name: Marine Services
   parent: trades-services
 accommodation:
   name: Accommodation
+  schemaType: LodgingBusiness
 shopping:
   name: Shopping
+  schemaType: Store

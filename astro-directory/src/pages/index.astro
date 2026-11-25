@@ -2,7 +2,44 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Cta from "@/components/site/Cta.astro";
 import SearchForm from "@/components/site/SearchForm.astro";
-import { categoryHref } from "@/lib/businesses";
+import FeaturedBusinessCard from "@/components/business/FeaturedBusinessCard.astro";
+import {
+  categoryHref,
+  categoryIds,
+  getCategoryMap,
+  getPublishedBusinesses,
+} from "@/lib/businesses";
+import { SITE } from "@/site";
+
+// Featured Businesses: published listings with `featured: true`, A–Z, capped for the carousel.
+const [businesses, categoryMap] = await Promise.all([getPublishedBusinesses(), getCategoryMap()]);
+const featured = businesses
+  .filter((business) => business.data.featured)
+  .slice(0, SITE.homeFeaturedLimit);
+
+// Home page structured data: tells Google the site's name, logo and social profiles.
+const homeUrl = new URL("/", Astro.site).href;
+const organizationId = `${homeUrl}#organization`;
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${homeUrl}#website`,
+    name: SITE.name,
+    url: homeUrl,
+    inLanguage: "en-AU",
+    publisher: { "@id": organizationId },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": organizationId,
+    name: SITE.name,
+    url: homeUrl,
+    logo: new URL(SITE.logo, Astro.site).href,
+    sameAs: Object.values(SITE.social),
+  },
+];
 
 // Categories go straight to their listing page; anything else runs a search.
 const popularSearches = [
@@ -14,7 +51,7 @@ const popularSearches = [
 ];
 ---
 
-<BaseLayout currentNav="home">
+<BaseLayout currentNav="home" jsonLd={jsonLd}>
   <section class="hero">
     <div class="container">
       <div class="hero__copy">
@@ -303,112 +340,25 @@ const popularSearches = [
 
   <section class="business-events">
     <div class="container">
-      <div class="business">
-        <h2 class="heading-with-line business__heading">Featured Businesses</h2>
-        <div class="business__cards-scroll">
-          <div class="business__cards">
-            <a href="#" class="business__card">
-              <div class="business__card-image">
-                <img src="/images/featured-gone-fishin.png" alt="" />
-              </div>
-
-              <div class="business__card-copy">
-                <h3 class="business__card-heading">Gone Fishin’ Fish & Chips</h3>
-                <div class="business__card-category">
-                  <span>Restaurant</span>
-                </div>
-
-                <div class="business__card-address">
-                  <img src="/images/pin.svg" alt="Pin" />
-                  <p>Sunset Beach, Geraldton</p>
-                </div>
-
-                <div class="business__card-rate">
-                  <span class="business__card-rate-text">4.3</span>
-                  <img src="/images/stars.svg" />
-                  <span class="business__card-rate-count">(319)</span>
-                </div>
-              </div>
-            </a>
-
-            <a href="#" class="business__card">
-              <div class="business__card-image">
-                <img src="/images/featured-banh-mi-up.png" alt="" />
-              </div>
-
-              <div class="business__card-copy">
-                <h3 class="business__card-heading">Bánh Mì Up</h3>
-                <div class="business__card-category">
-                  <span>Restaurant</span>
-                </div>
-
-                <div class="business__card-address">
-                  <img src="/images/pin.svg" alt="Pin" />
-                  <p>Marine Terrace, Geraldton</p>
-                </div>
-
-                <div class="business__card-rate">
-                  <span class="business__card-rate-text">4.6</span>
-                  <img src="/images/stars.svg" />
-                  <span class="business__card-rate-count">(168)</span>
-                </div>
-              </div>
-            </a>
-
-            <a href="#" class="business__card">
-              <div class="business__card-image">
-                <img src="/images/featured-industrial.png" alt="" />
-              </div>
-
-              <div class="business__card-copy">
-                <h3 class="business__card-heading">Industrial Hair Design</h3>
-                <div class="business__card-category">
-                  <span>Salon</span>
-                </div>
-
-                <div class="business__card-address">
-                  <img src="/images/pin.svg" alt="Pin" />
-                  <p>Webberton, Geraldton</p>
-                </div>
-
-                <div class="business__card-rate">
-                  <span class="business__card-rate-text">4.7</span>
-                  <img src="/images/stars.svg" />
-                  <span class="business__card-rate-count">(176)</span>
-                </div>
-              </div>
-            </a>
-
-            <a href="#" class="business__card">
-              <div class="business__card-image">
-                <img src="/images/featured-suncity.png" alt="" />
-              </div>
-
-              <div class="business__card-copy">
-                <h3 class="business__card-heading">Suncity Boat Sales & Marine Supplies</h3>
-                <div class="business__card-category">
-                  <span>Marine Services</span>
-                </div>
-
-                <div class="business__card-address">
-                  <img src="/images/pin.svg" alt="Pin" />
-                  <p>Webberton, Geraldton</p>
-                </div>
-
-                <div class="business__card-rate">
-                  <span class="business__card-rate-text">5.0</span>
-                  <img src="/images/stars.svg" />
-                  <span class="business__card-rate-count">(3)</span>
-                </div>
-              </div>
-            </a>
+      {featured.length > 0 && (
+        <div class="business">
+          <h2 class="heading-with-line business__heading">Featured Businesses</h2>
+          <div class="business__cards-scroll">
+            <div class="business__cards">
+              {featured.map((business) => (
+                <FeaturedBusinessCard
+                  business={business}
+                  category={categoryMap.get(categoryIds(business)[0] ?? "")}
+                />
+              ))}
+            </div>
           </div>
-        </div>
 
-        <a href="#" class="btn btn--simple">
-          VIEW DIRECTORY <span>→</span>
-        </a>
-      </div>
+          <a href="/directory/" class="btn btn--simple">
+            VIEW DIRECTORY <span>→</span>
+          </a>
+        </div>
+      )}
 
       <div class="upcoming-events">
         <h2 class="heading-with-line">Upcoming Events</h2>

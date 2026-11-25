@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { findUnsafeMarkdown } from "./markdown-safety";
+import { resolveSchemaType, type LocalBusinessType } from "./schema-types";
 import {
   buildCategoryIndex,
   fillSuggestions,
@@ -49,6 +50,17 @@ export async function getCategoryMap(): Promise<Map<string, Category>> {
 
 export function categoryIds(business: Business): string[] {
   return business.data.categories.map((ref) => ref.id);
+}
+
+/** schema.org type from the primary category (or its nearest parent), e.g. "Restaurant". */
+export function businessSchemaType(
+  business: Business,
+  categoryMap: Map<string, Category>,
+): LocalBusinessType {
+  return resolveSchemaType(categoryIds(business)[0], (id) => {
+    const category = categoryMap.get(id);
+    return category && { schemaType: category.data.schemaType, parentId: category.data.parent?.id };
+  });
 }
 
 /** Returns a lookup for suggested businesses; the category index is built once per call. */

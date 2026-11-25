@@ -3,8 +3,10 @@ name: Batavia Coast Bakehouse
 categories: [cafes, food-dining]
 shortDescription: Placeholder listing — sourdough, pies and coffee from 6am, seven days.
 location:
-  suburb: CBD, Geraldton
-  address: 2 Placeholder Street, Geraldton WA 6530
+  street: 2 Placeholder Street
+  suburb: Geraldton
+  state: WA
+  postcode: "6530"
 contact:
   phone: (08) 9900 0002
   email: hello@example.com

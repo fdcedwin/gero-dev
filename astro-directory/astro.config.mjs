@@ -21,6 +21,13 @@ export default defineConfig({
         access: "public",
         default: false,
       }),
+      // Optional. With a key, profile maps use Google's official Maps Embed API; without one,
+      // they use Google's keyless embed. The key ends up in the page, so restrict it to this domain.
+      GOOGLE_MAPS_EMBED_KEY: envField.string({
+        context: "server",
+        access: "public",
+        optional: true,
+      }),
     },
   },
 

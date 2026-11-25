@@ -35,11 +35,14 @@ const yamlName = JSON.stringify(name);
 const template = `---
 name: ${yamlName}
 status: draft # change to "published" when ready
+# featured: true # show in the home page "Featured Businesses" carousel
 categories: [] # keys from src/content/categories.yaml, primary first
 shortDescription: "" # max 140 characters
 location:
-  suburb: ""
-  address: ""
+  street: "" # e.g. 186 Marine Terrace (delete the line if there's no street address)
+  suburb: "" # the real suburb, e.g. Webberton
+  state: WA
+  postcode: "6530"
 contact:
   # phone: (08) 0000 0000
   # website: https://example.com.au

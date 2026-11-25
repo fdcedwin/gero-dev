@@ -16,6 +16,7 @@ import OpeningHours from "@/components/business/OpeningHours.astro";
 import Rating from "@/components/business/Rating.astro";
 import {
   businessHref,
+  businessSchemaType,
   categoryHref,
   categoryIds,
   createRelatedLookup,
@@ -24,8 +25,9 @@ import {
   type Business,
   type Category,
 } from "@/lib/businesses";
+import { formatAddress } from "@/lib/contact";
 import { toOpeningHoursSpecification } from "@/lib/hours";
-import { breadcrumbJsonLd, type BreadcrumbItem } from "@/lib/json-ld";
+import { breadcrumbJsonLd, postalAddressJsonLd, type BreadcrumbItem } from "@/lib/json-ld";
 import { SITE } from "@/site";
 
 export const getStaticPaths = (async () => {
@@ -41,6 +43,7 @@ export const getStaticPaths = (async () => {
     props: {
       business,
       categories: categoriesOf(business),
+      schemaType: businessSchemaType(business, categoryMap),
       related: findRelated(business).map((related) => ({
         business: related,
         categories: categoriesOf(related),
@@ -51,7 +54,7 @@ export const getStaticPaths = (async () => {
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
-const { business, categories, related } = Astro.props;
+const { business, categories, schemaType, related } = Astro.props;
 const { data } = business;
 const { Content } = await render(business);
 
@@ -80,13 +83,13 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 const localBusiness = {
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
+  "@type": schemaType,
   "@id": pageUrl,
   name: data.name,
   url: pageUrl,
   description: data.shortDescription,
   image: new URL(shareImage.src, site).href,
-  address: { "@type": "PostalAddress", streetAddress: data.location.address, addressCountry: "AU" },
+  address: postalAddressJsonLd(data.location),
   ...(data.location.geo && {
     geo: {
       "@type": "GeoCoordinates",
@@ -100,13 +103,8 @@ const localBusiness = {
     sameAs: [data.contact.website, data.contact.facebook, data.contact.instagram].filter(Boolean),
   }),
   ...(data.hours && { openingHoursSpecification: toOpeningHoursSpecification(data.hours) }),
-  ...(data.rating && {
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: data.rating.value,
-      reviewCount: data.rating.count,
-    },
-  }),
+  // No aggregateRating: listing ratings come from other sites (e.g. Google), and Google only
+  // allows rating markup for reviews collected on this site. Ratings still show on the page.
 };
 ---
 
@@ -183,7 +181,11 @@ const localBusiness = {
 
           <div class="info-box-container" data-pagefind-ignore>
             <ContactInfo name={data.name} contact={data.contact} />
-            <Location name={data.name} address={data.location.address} mapImage={data.mapImage} />
+            <Location
+              name={data.name}
+              address={formatAddress(data.location)}
+              geo={data.location.geo}
+            />
             {data.hours && <OpeningHours hours={data.hours} />}
           </div>
         </div>

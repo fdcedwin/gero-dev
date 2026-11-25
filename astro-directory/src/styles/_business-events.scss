@@ -40,7 +40,9 @@
 
                 img {
                     width: 100%;
+                    height: auto;
                     aspect-ratio: 1/1;
+                    object-fit: cover;
                     background-color: var(--color-primary);
                 }
             }
@@ -78,6 +80,29 @@
                     font-size: 14px;
                     font-weight: 700;
                     line-height: normal;
+                }
+
+                &-stars {
+                    display: flex;
+                    gap: 5px;
+
+                    .star-filled,
+                    .star-outlined {
+                        &::before {
+                            display: block;
+                            width: 15px;
+                            height: 14px;
+                            line-height: 100%;
+                        }
+                    }
+
+                    .star-filled::before {
+                        content: url("/images/star-filled.svg");
+                    }
+
+                    .star-outlined::before {
+                        content: url("/images/star-outlined.svg");
+                    }
                 }
 
                 &-count {

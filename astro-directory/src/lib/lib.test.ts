@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { displayUrl, mapsHref, telHref } from "./contact";
+import { displayUrl, formatAddress, mapsEmbedSrc, mapsHref, telHref } from "./contact";
 import { formatDayHours, formatTime, toOpeningHoursSpecification, type WeeklyHours } from "./hours";
-import { serializeJsonLd } from "./json-ld";
+import { postalAddressJsonLd, serializeJsonLd } from "./json-ld";
 import { findUnsafeMarkdown } from "./markdown-safety";
 import { starStates } from "./rating";
+import { resolveSchemaType } from "./schema-types";
 import {
   buildCategoryIndex,
   fillSuggestions,
@@ -136,5 +137,76 @@ describe("related", () => {
 
     const partial = getRelated(items[2]!, index, 1);
     expect(fillSuggestions(items[2]!, partial, ranked).map((r) => r.id)).toEqual(["b", "d", "a"]);
+  });
+});
+
+describe("address", () => {
+  const cafe = { street: "186 Marine Terrace", suburb: "Geraldton", state: "WA", postcode: "6530" };
+
+  it("formats one line, with or without a street", () => {
+    expect(formatAddress(cafe)).toBe("186 Marine Terrace, Geraldton WA 6530");
+    expect(formatAddress({ suburb: "Webberton", state: "WA", postcode: "6530" })).toBe(
+      "Webberton WA 6530",
+    );
+  });
+
+  it("splits the parts for schema.org and omits a missing street", () => {
+    expect(postalAddressJsonLd(cafe)).toEqual({
+      "@type": "PostalAddress",
+      streetAddress: "186 Marine Terrace",
+      addressLocality: "Geraldton",
+      addressRegion: "WA",
+      postalCode: "6530",
+      addressCountry: "AU",
+    });
+    expect(
+      postalAddressJsonLd({ suburb: "Webberton", state: "WA", postcode: "6530" }),
+    ).not.toHaveProperty("streetAddress");
+  });
+});
+
+describe("resolveSchemaType", () => {
+  const categories = new Map([
+    ["food-dining", { schemaType: "FoodEstablishment" as const }],
+    ["restaurants", { schemaType: "Restaurant" as const, parentId: "food-dining" }],
+    ["health-beauty", { schemaType: "HealthAndBeautyBusiness" as const }],
+    ["salons", { parentId: "health-beauty" }],
+    ["trades-services", {}],
+    ["marine", { parentId: "trades-services" }],
+    ["loop-a", { parentId: "loop-b" }],
+    ["loop-b", { parentId: "loop-a" }],
+  ]);
+  const lookup = (id: string) => categories.get(id);
+
+  it("uses the primary category's own type", () => {
+    expect(resolveSchemaType("restaurants", lookup)).toBe("Restaurant");
+  });
+
+  it("falls back to the nearest parent's type", () => {
+    expect(resolveSchemaType("salons", lookup)).toBe("HealthAndBeautyBusiness");
+  });
+
+  it("falls back to LocalBusiness when nothing in the chain has a type", () => {
+    expect(resolveSchemaType("marine", lookup)).toBe("LocalBusiness");
+    expect(resolveSchemaType("unknown", lookup)).toBe("LocalBusiness");
+    expect(resolveSchemaType(undefined, lookup)).toBe("LocalBusiness");
+  });
+
+  it("stops on a parent loop instead of hanging", () => {
+    expect(resolveSchemaType("loop-a", lookup)).toBe("LocalBusiness");
+  });
+});
+
+describe("mapsEmbedSrc", () => {
+  it("uses the keyless embed without a key", () => {
+    expect(mapsEmbedSrc("Cafe Fleur, 186 Marine Terrace, Geraldton WA 6530")).toBe(
+      "https://www.google.com/maps?q=Cafe%20Fleur%2C%20186%20Marine%20Terrace%2C%20Geraldton%20WA%206530&z=16&output=embed",
+    );
+  });
+
+  it("uses the official Maps Embed API with a key", () => {
+    expect(mapsEmbedSrc("-28.7774,114.6146", "abc")).toBe(
+      "https://www.google.com/maps/embed/v1/place?key=abc&q=-28.7774%2C114.6146",
+    );
   });
 });

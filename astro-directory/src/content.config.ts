@@ -1,6 +1,7 @@
 import { defineCollection, reference } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { LOCAL_BUSINESS_TYPES } from "./lib/schema-types";
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Paths already used by other /directory/* routes (pagination is numeric). */
@@ -21,6 +22,8 @@ const socialUrl = (host: string) =>
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use 24-hour "HH:MM", e.g. "06:30"');
 
+const AU_STATES = ["WA", "NSW", "VIC", "QLD", "SA", "TAS", "ACT", "NT"] as const;
+
 const dayHours = z.union([z.literal("closed"), z.object({ open: time, close: time })]);
 
 const categories = defineCollection({
@@ -28,6 +31,8 @@ const categories = defineCollection({
   schema: z.object({
     name: z.string().min(1),
     parent: reference("categories").optional(),
+    /** schema.org type for businesses whose primary category this is (inherited by children). */
+    schemaType: z.enum(LOCAL_BUSINESS_TYPES).optional(),
   }),
 });
 
@@ -60,8 +65,15 @@ const businesses = defineCollection({
       shortDescription: z.string().min(1).max(140),
 
       location: z.object({
+        /** Street line only, e.g. "186 Marine Terrace". Leave out if there's no street address. */
+        street: z.string().min(1).optional(),
+        /** The real suburb, e.g. "Webberton". Shown on cards and in page titles. */
         suburb: z.string().min(1),
-        address: z.string().min(1),
+        state: z.enum(AU_STATES).default("WA"),
+        // Unquoted 6530 in YAML is a number; coerce, then insist on exactly 4 digits.
+        postcode: z.coerce
+          .string()
+          .regex(/^\d{4}$/, 'Postcode must be 4 digits in quotes, e.g. "6530"'),
         geo: z
           .object({
             lat: z.number().min(-90).max(90),
@@ -110,7 +122,6 @@ const businesses = defineCollection({
         .array(z.object({ src: image(), alt: z.string().min(1) }))
         .max(8)
         .default([]),
-      mapImage: image().optional(),
     }),
 });
 
