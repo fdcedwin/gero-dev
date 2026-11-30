@@ -24,7 +24,16 @@ const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use 24-hour "HH:MM",
 
 const AU_STATES = ["WA", "NSW", "VIC", "QLD", "SA", "TAS", "ACT", "NT"] as const;
 
-const dayHours = z.union([z.literal("closed"), z.object({ open: time, close: time })]);
+/** One session (open/close), or two for split days, e.g. lunch then dinner (open2/close2). */
+const dayHours = z.union([
+  z.literal("closed"),
+  z
+    .object({ open: time, close: time, open2: time.optional(), close2: time.optional() })
+    .strict()
+    .refine((d) => (d.open2 === undefined) === (d.close2 === undefined), {
+      message: "open2 and close2 must be used together",
+    }),
+]);
 
 const categories = defineCollection({
   loader: file("src/content/categories.yaml"),

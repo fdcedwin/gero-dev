@@ -15,6 +15,18 @@ cafes:
   name: Cafés & Coffee Shops
   parent: food-dining
   schemaType: CafeOrCoffeeShop
+bakeries-desserts:
+  name: Bakeries & Desserts
+  parent: food-dining
+  schemaType: Bakery
+takeaway:
+  name: Takeaway
+  parent: food-dining
+  schemaType: FastFoodRestaurant
+seafood:
+  name: Seafood
+  parent: food-dining
+  # No schemaType: schema.org has no seafood type, so it uses the parent's.
 health-beauty:
   name: Health & Beauty
   schemaType: HealthAndBeautyBusiness
@@ -22,6 +34,10 @@ salons:
   name: Salons
   parent: health-beauty
   # No schemaType: "Salons" covers hair, beauty and nail salons, so it uses the parent's.
+salons-barbers:
+  name: Salons & Barbers
+  parent: health-beauty
+  schemaType: HairSalon
 fitness:
   name: Gyms & Fitness
   parent: health-beauty
@@ -36,6 +52,10 @@ plumbers:
 marine:
   name: Marine Services
   parent: trades-services
+it-marketing:
+  name: IT & Marketing
+  parent: trades-services
+  schemaType: ProfessionalService
 accommodation:
   name: Accommodation
   schemaType: LodgingBusiness

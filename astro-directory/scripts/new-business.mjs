@@ -54,7 +54,7 @@ contact:
 #   tuesday: { open: "09:00", close: "17:00" }
 #   wednesday: { open: "09:00", close: "17:00" }
 #   thursday: { open: "09:00", close: "17:00" }
-#   friday: { open: "09:00", close: "17:00" }
+#   friday: { open: "09:00", close: "17:00" } # split day: add open2: "17:30", close2: "21:00"
 #   saturday: closed
 #   sunday: closed
 listedSince: ${today}

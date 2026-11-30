@@ -1,39 +1,38 @@
 ---
-name: Cafe Fleur
-categories: [food-dining, restaurants, cafes]
-shortDescription: 140-character max short description — Lorem ipsum, dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.
+name: "Cafe Fleur"
+status: published
+categories: [food-dining, restaurants, cafes, bakeries-desserts]
+shortDescription: "Charming Geraldton cafe serving fresh breakfast, brunch, lunch, specialty coffee, and house-made treats with a dog-friendly courtyard."
 location:
-  street: 186 Marine Terrace
-  suburb: Geraldton
+  suburb: Marine Terrace
   state: WA
   postcode: "6530"
 contact:
   phone: (08) 9949 9750
-  website: https://website.com.au
-  email: hello@website.com.au
-  facebook: https://www.facebook.com/whatsongero
-  instagram: https://www.instagram.com/whats_on_gero
+  email: cafefleurgeraldton@gmail.com
+  facebook: https://www.facebook.com/cafefleurgeraldton
+  instagram: https://www.instagram.com/cafefleurgeraldton
+  # google: https://share.google/7PbcCfx5w692u1ZIO
 hours:
-  monday: { open: "06:30", close: "15:00" }
-  tuesday: { open: "06:30", close: "15:00" }
-  wednesday: { open: "06:30", close: "15:00" }
-  thursday: { open: "06:30", close: "15:00" }
-  friday: { open: "07:00", close: "20:00" }
-  saturday: { open: "07:00", close: "14:00" }
-  sunday: closed
-rating: { value: 4.3, count: 610 }
-owner: Jack Citizen
-listedSince: 2026-08-01
+  monday: { open: "07:30", close: "15:00" }
+  tuesday: { open: "07:30", close: "15:00" }
+  wednesday: { open: "07:30", close: "15:00" }
+  thursday: { open: "07:30", close: "15:00" }
+  friday: { open: "07:30", close: "15:00" }
+  saturday: { open: "07:30", close: "14:00" }
+  sunday: { open: "07:30", close: "14:00" }
+rating: { value: 4.3, count: 654 }
+owner: Karen Cavania and Christian Watters
+listedSince: 2026-12-01
+hero: ./cafeFleur-banner-1920x360px.png
 gallery:
-  - { src: ./gallery-featured1.png, alt: Cafe exterior }
-  - { src: ./gallery-featured2.jpg, alt: Cafe food }
-  - { src: ./gallery-featured3.jpg, alt: Cafe dish }
-  - { src: ./gallery-featured4.jpg, alt: Coffee }
-  - { src: ./gallery-featured5.jpg, alt: Cafe breakfast }
+  - { src: ./cafeFleur-gallery-featured1.png, alt: Cafe exterior }
+  - { src: ./cafeFleur-gallery-featured2.png, alt: Cafe food }
+  - { src: ./cafeFleur-gallery-featured3.png, alt: Cafe dish }
+  - { src: ./cafeFleur-gallery-featured4.png, alt: Coffee }
+  - { src: ./cafeFleur-gallery-featured5.png, alt: Cafe breakfast }
 ---
 
-1,000-character max full description — Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin vestibulum consequat quam eu sagittis. Duis efficitur nisl leo, eget hendrerit nisl euismod sit amet. Phasellus sed diam eleifend, aliquet lacus sit amet, iaculis leo. Maecenas lobortis hendrerit tortor, sed aliquam urna euismod ac. Praesent vulputate id nulla vitae feugiat.
+Cafe Fleur is a welcoming breakfast, brunch, and lunch cafe in Geraldton, Western Australia, known for fresh local produce, friendly service, and a rustic French-inspired atmosphere with indoor seating and a dog-friendly courtyard.
 
-Praesent gravida velit eget urna molestie, ut finibus libero cursus. Maecenas posuere risus in tellus interdum sodales. Praesent vel justo et sapien aliquam faucibus. Integer ac diam a nulla blandit sodales vitae sed purus.
-
-Ut consectetur odio id sagittis fringilla. Etiam risus urna, tincidunt a lobortis vel, consectetur a mauris. Donec pellentesque ex a mi finibus.
+The menu pairs classic morning and midday staples with creative plates—such as poached eggs on sourdough with hollandaise, veggie omelettes, smoked salmon dishes, brekky burgers, and triple-cheese potato croquettes. Patrons also highlight the specialty coffee, broad tea selection, house-made cakes, and cabinet treats alongside shakes like strawberry milkshakes. Reviewers note a lively, busy atmosphere and attentive staff that make it a go-to spot for casual catch-ups and relaxed coastal dining.

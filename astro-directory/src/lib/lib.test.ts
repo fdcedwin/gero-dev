@@ -26,6 +26,28 @@ describe("hours", () => {
     expect(formatDayHours({ open: "07:00", close: "20:00" })).toBe("7:00am — 8:00pm");
   });
 
+  it("formats a split day", () => {
+    expect(formatDayHours({ open: "08:00", close: "15:00", open2: "18:00", close2: "21:00" })).toBe(
+      "8:00am — 3:00pm, 6:00pm — 9:00pm",
+    );
+  });
+
+  it("emits one schema.org entry per session on split days", () => {
+    const split = { open: "08:00", close: "15:00", open2: "18:00", close2: "21:00" };
+    const hours: WeeklyHours = {
+      monday: split,
+      tuesday: "closed",
+      wednesday: "closed",
+      thursday: "closed",
+      friday: "closed",
+      saturday: "closed",
+      sunday: "closed",
+    };
+    const spec = toOpeningHoursSpecification(hours);
+    expect(spec).toHaveLength(2);
+    expect(spec[1]).toMatchObject({ opens: "18:00", closes: "21:00" });
+  });
+
   it("skips closed days in schema.org output", () => {
     const open = { open: "09:00", close: "17:00" };
     const hours: WeeklyHours = {
