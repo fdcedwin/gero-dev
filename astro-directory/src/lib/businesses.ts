@@ -1,3 +1,4 @@
+import type { ImageMetadata } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 import { findUnsafeMarkdown } from "./markdown-safety";
 import { resolveSchemaType, type LocalBusinessType } from "./schema-types";
@@ -13,6 +14,7 @@ export type Business = CollectionEntry<"businesses">;
 export type Category = CollectionEntry<"categories">;
 
 const MAX_DESCRIPTION_LENGTH = 1000;
+const warnedPortraitCovers = new Set<string>();
 
 export const businessHref = (id: string) => `/directory/${id}/`;
 export const categoryHref = (id: string) => `/directory/category/${id}/`;
@@ -39,8 +41,26 @@ export async function getPublishedBusinesses(): Promise<Business[]> {
     if (problems.length > 0) {
       throw new Error(`[businesses/${entry.id}/index.md] ${problems.join("; ")}.`);
     }
+    const cover = coverPhoto(entry)?.src;
+    if (cover && cover.height > cover.width && !warnedPortraitCovers.has(entry.id)) {
+      warnedPortraitCovers.add(entry.id);
+      console.warn(
+        `[businesses/${entry.id}/index.md] cover photo is portrait, so cards and share previews ` +
+          `crop it heavily. Put a landscape photo first in gallery, or set cover: to one.`,
+      );
+    }
   }
   return entries.sort((a, b) => a.data.name.localeCompare(b.data.name));
+}
+
+/**
+ * The listing's cover photo (cards, search results, share previews): `cover` if set, else the
+ * first gallery photo. Callers choose their own fallback when there are no photos.
+ */
+export function coverPhoto(business: Business): { src: ImageMetadata; alt: string } | undefined {
+  const { cover, gallery, name } = business.data;
+  if (!cover) return gallery[0];
+  return gallery.find((photo) => photo.src.src === cover.src) ?? { src: cover, alt: name };
 }
 
 export async function getCategoryMap(): Promise<Map<string, Category>> {

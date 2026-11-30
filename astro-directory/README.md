@@ -159,6 +159,7 @@ Formatting rules that trip people up:
 - Postcode in quotes: `"6530"`.
 - Quote any text that contains `:` or `#`, or starts with a quote mark.
 - Photo paths start with `./`; max 8 photos, each with an `alt` description.
+- Photos: landscape 4:3 (1440×1080 or larger) works best, with the subject near the centre. Portrait photos are fine in the gallery (shown whole), but the **cover** (first photo, or `cover: ./photo.jpg`) is cropped to about 2:1 for cards and share previews, so make it landscape. The build warns when it isn't.
 
 Use `src/content/businesses/cafe-fleur/index.md` as a complete example.
 

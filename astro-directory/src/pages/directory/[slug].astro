@@ -19,6 +19,7 @@ import {
   businessSchemaType,
   categoryHref,
   categoryIds,
+  coverPhoto,
   createRelatedLookup,
   getCategoryMap,
   getPublishedBusinesses,
@@ -57,11 +58,12 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { business, categories, schemaType, related } = Astro.props;
 const { data } = business;
 const { Content } = await render(business);
+const cover = coverPhoto(business);
 
 const site = Astro.site!;
 const pageUrl = new URL(businessHref(business.id), site).href;
 const shareImage = await getImage({
-  src: data.gallery[0]?.src ?? data.hero ?? defaultHero,
+  src: cover?.src ?? data.hero ?? defaultHero,
   width: 1200,
   height: 630,
   fit: "cover",
@@ -69,7 +71,7 @@ const shareImage = await getImage({
 });
 // Same size as BusinessCard's cover, so search results reuse the already-built file.
 const cardImage = await getImage({
-  src: data.gallery[0]?.src ?? defaultHero,
+  src: cover?.src ?? defaultHero,
   width: 600,
   height: 306,
   fit: "cover",
@@ -112,7 +114,7 @@ const localBusiness = {
   title={`${data.name} – ${data.location.suburb} | ${SITE.name}`}
   description={data.shortDescription}
   ogImage={shareImage.src}
-  ogImageAlt={data.gallery[0]?.alt ?? data.name}
+  ogImageAlt={cover?.alt ?? data.name}
   ogType="business.business"
   bodyClass="body-business-profile"
   currentNav="directory"

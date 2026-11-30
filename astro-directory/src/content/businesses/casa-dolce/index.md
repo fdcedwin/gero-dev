@@ -26,6 +26,7 @@ rating: { value: 4.8, count: 124 }
 owner: The Baietta family
 listedSince: 2026-12-01
 hero: ./casaDolce-banner-1920x360px.png
+cover: ./casaDolce-gallery-featured2.png
 gallery:
   - { src: ./casaDolce-gallery-featured1.png, alt: Cafe exterior }
   - { src: ./casaDolce-gallery-featured2.png, alt: Cafe food }

@@ -8,24 +8,48 @@ interface Props {
 
 const { images } = Astro.props;
 
+// The main frame is landscape (3:2, or 16:9 on tablet; see _gallery.scss). Cropping a portrait or
+// square photo to fill it leaves a thin strip, so those are shown whole ("contain") over a blurred
+// copy of themselves. Landscape photos still fill the frame ("cover").
+const CONTAIN_BELOW_RATIO = 1.25;
+// The frame is the full content width below 1140px, and one of two columns (max ~630px) above.
+const MAIN_SIZES = "(min-width: 1140px) 640px, 100vw";
+
 // Pre-optimise every size at build time; the client script only swaps URLs.
 const optimised = await Promise.all(
-  images.map(async ({ src, alt }) => ({
-    alt,
-    main: await getImage({ src, width: 1200, format: "webp" }),
-    thumb: await getImage({ src, width: 200, height: 200, fit: "cover", format: "webp" }),
-  })),
+  images.map(async ({ src, alt }) => {
+    const main = await getImage({ src, width: 1200, widths: [600, 900, 1200], format: "webp" });
+    return {
+      alt,
+      main,
+      srcset: main.srcSet.attribute,
+      fit: src.width / src.height < CONTAIN_BELOW_RATIO ? "contain" : "cover",
+      // Tiny: it's blurred heavily, so detail is wasted bytes.
+      backdrop: await getImage({ src, width: 48, format: "webp" }),
+      thumb: await getImage({ src, width: 200, height: 200, fit: "cover", format: "webp" }),
+    };
+  }),
 );
 const first = optimised[0];
 ---
 
 {first && (
   <div class="gallery">
-    <div class="gallery__wrapper">
+    <div class="gallery__wrapper" data-fit={first.fit}>
+      <img
+        id="galleryBackdrop"
+        class="gallery__backdrop"
+        src={first.backdrop.src}
+        alt=""
+        aria-hidden="true"
+        decoding="async"
+      />
       <img
         id="mainImage"
         class="gallery__main-image"
         src={first.main.src}
+        srcset={first.srcset}
+        sizes={MAIN_SIZES}
         alt={first.alt}
         width={first.main.attributes.width}
         height={first.main.attributes.height}
@@ -41,6 +65,9 @@ const first = optimised[0];
             type="button"
             class:list={["thumbnail", { active: i === 0 }]}
             data-image={image.main.src}
+            data-srcset={image.srcset}
+            data-backdrop={image.backdrop.src}
+            data-fit={image.fit}
             data-alt={image.alt}
             aria-label={`Show photo: ${image.alt}`}
             aria-pressed={i === 0 ? "true" : "false"}
@@ -61,13 +88,15 @@ const first = optimised[0];
 )}
 
 <script>
+  const wrapper = document.querySelector<HTMLElement>(".gallery__wrapper");
   const mainImage = document.getElementById("mainImage") as HTMLImageElement | null;
+  const backdrop = document.getElementById("galleryBackdrop") as HTMLImageElement | null;
   const thumbnails = document.querySelectorAll<HTMLButtonElement>(".thumbnail");
 
   thumbnails.forEach((thumbnail) => {
     thumbnail.addEventListener("click", () => {
-      const { image, alt } = thumbnail.dataset;
-      if (!mainImage || !image) return;
+      const { image, srcset, backdrop: backdropSrc, fit, alt } = thumbnail.dataset;
+      if (!wrapper || !mainImage || !image) return;
 
       // Remove selected state from all thumbnails, then select the clicked one
       thumbnails.forEach((item) => {
@@ -81,9 +110,19 @@ const first = optimised[0];
       mainImage.style.opacity = "0";
 
       setTimeout(() => {
+        // srcset wins over src, so it must change too (and first).
+        mainImage.srcset = srcset ?? "";
         mainImage.src = image;
         mainImage.alt = alt ?? "Selected gallery image";
-        mainImage.style.opacity = "1";
+        if (backdrop && backdropSrc) backdrop.src = backdropSrc;
+        wrapper.dataset.fit = fit ?? "cover";
+        // Fade back in once the new photo is ready, not before, so it doesn't pop in late.
+        mainImage
+          .decode()
+          .catch(() => {})
+          .finally(() => {
+            mainImage.style.opacity = "1";
+          });
       }, 150);
     });
   });

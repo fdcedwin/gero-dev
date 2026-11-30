@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import defaultHero from "@/assets/default-hero.png";
-import { businessHref, type Business, type Category } from "@/lib/businesses";
+import { businessHref, coverPhoto, type Business, type Category } from "@/lib/businesses";
 import { formatRating, starStates } from "@/lib/rating";
 
 interface Props {
@@ -11,8 +11,8 @@ interface Props {
 }
 
 const { business, category } = Astro.props;
-const { name, location, rating, gallery, hero } = business.data;
-const cover = gallery[0]?.src ?? hero ?? defaultHero;
+const { name, location, rating, hero } = business.data;
+const cover = coverPhoto(business)?.src ?? hero ?? defaultHero;
 // Square crop at up to 400px (2× the 200px card). Astro never upscales, so cap the side at the
 // photo's shorter edge, or a 596×336 photo comes out 400×336 and gets stretched.
 const side = Math.min(400, cover.width, cover.height);

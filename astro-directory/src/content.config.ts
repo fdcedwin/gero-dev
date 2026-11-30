@@ -127,6 +127,9 @@ const businesses = defineCollection({
       listedSince: z.coerce.date(),
 
       hero: image().optional(),
+      // Photo for cards, search results and share previews; defaults to the first gallery photo.
+      // Should be landscape: those crops are ~2:1, so a portrait photo loses most of its height.
+      cover: image().optional(),
       gallery: z
         .array(z.object({ src: image(), alt: z.string().min(1) }))
         .max(8)
